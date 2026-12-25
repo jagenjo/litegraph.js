@@ -359,10 +359,8 @@
 
         // Recurse!
         for (const node of graph.nodes) {
-            if (node.type === "graph/subgraph") {
-                const merge = reassignGraphUUIDs(node.subgraph);
-                idMap.nodeIDs.assign(merge.nodeIDs)
-                idMap.linkIDs.assign(merge.linkIDs)
+            if (node.type === "graph/subgraph" && node.subgraph) {
+                this.reassignSubgraphUUIDs(node.subgraph);
             }
         }
     };
