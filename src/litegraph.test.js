@@ -1,3 +1,19 @@
+test("CommonJS exports the LiteGraph constructors", () => {
+    const lg = require("./litegraph");
+    expect(lg.LiteGraph).toBeDefined();
+    for (const name of [
+        "LGraph",
+        "LLink",
+        "LGraphNode",
+        "LGraphGroup",
+        "DragAndScale",
+        "LGraphCanvas",
+        "ContextMenu"
+    ]) {
+        expect(lg[name]).toBe(lg.LiteGraph[name]);
+    }
+});
+
 describe("register node types", () => {
     let lg;
     let Sum;
