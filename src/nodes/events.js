@@ -105,7 +105,7 @@
 }
 
 WaitAll.title = "WaitAll";
-WaitAll.desc = "Wait until all input events arrive then triggers output";
+WaitAll.desc = "Trigger once every input has received an event, then reset";
 
 WaitAll.prototype.getTitle = function() {
     return "";
@@ -128,8 +128,8 @@ WaitAll.prototype.onAction = function(action, param, options, slot_index) {
     if(slot_index == null)
         return;
 
-    //check all
-    this.ready.length = this.outputs.length;
+    // Keep one flag per input, including slots added with the + button.
+    this.ready.length = this.inputs.length;
     this.ready[slot_index] = true;
     for(var i = 0; i < this.ready.length;++i)
         if(!this.ready[i])

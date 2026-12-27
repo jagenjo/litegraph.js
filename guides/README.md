@@ -278,6 +278,8 @@ But sometimes you want that actions are only performed when some trigger is acti
 
 Events allow to trigger executions in nodes only when an event is dispatched from one node.
 
+The `events/waitAll` node triggers its output once each input has received an event, in any order. Repeated events on one input do not count for other inputs. After triggering, the node waits for a new event on every input.
+
 To define slots for nodes you must use the type LiteGraph.ACTION for inputs, and LIteGraph.EVENT for outputs:
 
 ```js
