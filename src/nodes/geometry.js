@@ -355,15 +355,15 @@
 	function findRandomTriangle( areas, f )
 	{
 		var l = areas.length;
-		var imin = 0;
+		var imin = -1;
 		var imid = 0;
-		var imax = l;
+		var imax = l - 1;
 
 		if(l == 0)
 			return -1;
 		if(l == 1)
 			return 0;
-		//dichotomic search
+		//dichotomic search of the first triangle whose accumulated area reaches f
 		while (imax >= imin)
 		{
 			imid = ((imax + imin)*0.5)|0;
@@ -371,7 +371,7 @@
 			if( t == f )
 				return imid; 
 			if( imin == (imax - 1) )
-				return imin;
+				return imax;
 			if (t < f)
 				imin = imid;
 			else         
