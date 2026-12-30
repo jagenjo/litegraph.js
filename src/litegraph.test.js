@@ -138,6 +138,24 @@ describe("register node types", () => {
         expect(lg.LiteGraph.node_types_by_file_extension.jpg).toBe(Times);
     });
 
+    test("cloning a node keeps removed slots out of the clone", () => {
+        const { LiteGraph } = globalThis;
+        LiteGraph.registerNodeType("test/shortened", Sum);
+        try {
+            const node = LiteGraph.createNode("test/shortened");
+            node.inputs.pop();
+            node.outputs.pop();
+
+            const clone = node.clone();
+            expect(clone.inputs).toHaveLength(1);
+            expect(clone.inputs[0].name).toBe("a");
+            expect(clone.inputs[0]).not.toBe(node.inputs[0]);
+            expect(clone.outputs).toHaveLength(0);
+        } finally {
+            LiteGraph.unregisterNodeType(Sum);
+        }
+    });
+
     test("register in/out slot types", () => {
         expect(lg.LiteGraph.registered_slot_in_types).toEqual({});
         expect(lg.LiteGraph.registered_slot_out_types).toEqual({});

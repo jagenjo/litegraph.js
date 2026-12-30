@@ -661,6 +661,9 @@
                 return r;
             }
 
+            if (Array.isArray(target) && Array.isArray(r)) {
+                target.length = r.length;
+            }
             for (var i in r) {
                 target[i] = r[i];
             }
