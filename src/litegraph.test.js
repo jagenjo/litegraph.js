@@ -224,3 +224,77 @@ describe("unregister node types", () => {
         expect(lg.LiteGraph.registered_node_types["blank/node"]).toBeFalsy();
     })
 });
+
+describe("connect nodes with onBeforeConnectInput", () => {
+    let lg;
+    let source;
+    let target;
+
+    beforeEach(() => {
+        jest.resetModules();
+        lg = require("./litegraph");
+        const graph = new lg.LGraph();
+        source = new lg.LGraphNode("source");
+        source.addOutput("text", "string");
+        target = new lg.LGraphNode("target");
+        target.addInput("number", "number");
+        target.addInput("text", "string");
+        graph.add(source);
+        graph.add(target);
+    });
+
+    test("uses the input chosen by the target node", () => {
+        target.onBeforeConnectInput = () => 1;
+        target.onConnectionsChange = jest.fn();
+
+        const link = source.connect(0, target, 0);
+
+        expect(link).toMatchObject({ type: "string", target_slot: 1 });
+        expect(target.inputs[0].link).toBeNull();
+        expect(target.inputs[1].link).toBe(link.id);
+        expect(target.onConnectionsChange).toHaveBeenCalledWith(
+            lg.LiteGraph.INPUT,
+            1,
+            true,
+            link,
+            target.inputs[1]
+        );
+    });
+
+    test("uses an input added by the target node", () => {
+        target.onBeforeConnectInput = () => {
+            target.addInput("new", "string");
+            return 2;
+        };
+
+        const link = source.connect(0, target, 0);
+
+        expect(link).toMatchObject({ type: "string", target_slot: 2 });
+        expect(target.inputs[2].link).toBe(link.id);
+    });
+
+    test("checks the type of the chosen input", () => {
+        target.onBeforeConnectInput = () => 0;
+
+        expect(source.connect(0, target, 1)).toBeNull();
+        expect(target.inputs[0].link).toBeNull();
+        expect(target.inputs[1].link).toBeNull();
+    });
+
+    test.each([[false], [null], [5]])(
+        "doesn't connect if the target node returns %p",
+        (slot) => {
+            target.onBeforeConnectInput = () => slot;
+
+            expect(source.connect(0, target, 1)).toBeNull();
+            expect(source.outputs[0].links).toBeNull();
+        }
+    );
+
+    test("connects to the given input without the callback", () => {
+        const link = source.connect(0, target, 1);
+
+        expect(link).toMatchObject({ type: "string", target_slot: 1 });
+        expect(target.inputs[1].link).toBe(link.id);
+    });
+});
