@@ -4363,7 +4363,6 @@
 
 		var changed = false;
 
-        var input = target_node.inputs[target_slot];
         var link_info = null;
         var output = this.outputs[slot];
         
@@ -4379,8 +4378,10 @@
             target_slot = target_node.onBeforeConnectInput(target_slot); //callback
         }
 
+        var input = target_node.inputs[target_slot];
+
 		//check target_slot and check connection types
-        if (target_slot===false || target_slot===null || !LiteGraph.isValidConnection(output.type, input.type))
+        if (!input || !LiteGraph.isValidConnection(output.type, input.type))
 		{
 	        this.setDirtyCanvas(false, true);
 			if(changed)
